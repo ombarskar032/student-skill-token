@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Skill Token (SST) — Editorial ERC-20 Learning Ledger</title>
+  <meta name="description" content="Fixed-supply ERC-20 Student Skill Token (SST) web app featuring verifiable token balances, skill pathway milestone receipts, and delegated spending allowances." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sst_theme");
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-theme", t);
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Tactile Zine Grain Overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Minimal Transparent-to-Glass Sticky Navbar -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Student Skill Token Home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="8" fill="#0F172A" stroke="#22D3EE" stroke-width="1.5" />
+            <path d="M18 7L27 12.2V22.8L18 28L9 22.8V12.2L18 7Z" stroke="#E0F2FE" stroke-width="1.7" />
+            <path d="M13 17.5L16.5 21L23 14" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span class="brand-wordmark">SST<span class="brand-dot">.</span></span>
+        <span class="brand-tag">ERC-20 / 0.8.20</span>
+      </a>
+
+      <nav class="main-nav" id="primaryNav" aria-label="Primary">
+        <button class="nav-tab active" data-tab="pathway" type="button">
+          <span class="nav-num">01</span> Skill Pathway
+        </button>
+        <button class="nav-tab" data-tab="award" type="button">
+          <span class="nav-num">02</span> Award Credits
+        </button>
+        <button class="nav-tab" data-tab="dashboard" type="button">
+          <span class="nav-num">03</span> Learner Dashboard
+        </button>
+        <button class="nav-tab" data-tab="allowance" type="button">
+          <span class="nav-num">04</span> Trainer Allowance
+        </button>
+      </nav>
+
+      <div class="wallet-area">
+        <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="Switch to bright mode" aria-pressed="false" title="Toggle dark / bright mode">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-toggle-label" id="themeToggleLabel">Bright</span>
+        </button>
+        <div id="networkBadge" class="status-chip chip-muted" title="Connected blockchain network">
+          <span class="dot"></span>
+          <span id="networkBadgeText">Offline</span>
+        </div>
+        <button id="switchNetworkBtn" class="btn btn-ghost btn-sm hidden" type="button">
+          Switch
+        </button>
+        <div id="accountChip" class="account-chip hidden">
+          <span id="accountText" class="mono">0x0000...0000</span>
+          <button id="copyAccountBtn" class="icon-btn" type="button" title="Copy connected address" aria-label="Copy connected address">Copy</button>
+        </div>
+        <button id="connectBtn" class="btn btn-primary btn-sm" type="button" data-magnetic>Connect Wallet</button>
+        <button id="disconnectBtn" class="btn btn-outline btn-sm hidden" type="button">Disconnect</button>
+        <button id="mobileNavToggle" class="hamburger-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primaryNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-line" id="scrollProgressLine"></div>
+    </div>
+  </header>
+
+  <!-- FULL-SCREEN IMMERSIVE HERO -->
+  <section class="hero" id="top">
+    <div class="hero-bg-media" data-parallax="0.14" aria-hidden="true">
+      <img src="./assets/hero-editorial.jpg" alt="" class="hero-bg-img" />
+      <div class="hero-bg-scrim"></div>
+    </div>
+
+    <!-- Subtle Editorial Gridlines -->
+    <div class="hero-grid-lines" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow hero-anim" style="--delay: 80ms">
+          <span class="sticker-badge">TEST-ONLY · EDUCATIONAL PROTOTYPE</span>
+          <span class="hero-inst">Bansal Group of Institutes, Indore</span>
+        </div>
+
+        <h1 class="hero-title" aria-label="Student Skill Token">
+          <span class="line-mask"><span class="line-inner" style="--delay: 160ms">STUDENT</span></span>
+          <span class="line-mask"><span class="line-inner hero-accent" style="--delay: 250ms">SKILL</span></span>
+          <span class="line-mask"><span class="line-inner hero-outline" style="--delay: 340ms">TOKEN<span class="accent-dot">.</span></span></span>
+        </h1>
+
+        <p class="hero-desc hero-anim" style="--delay: 440ms">
+          An open, fixed-supply <strong>ERC-20 ledger</strong> letting learners independently inspect reward transfers,
+          milestone receipts, and capped delegated spending. Activity labels stay interface-only —
+          <em>no fake certificates, no real money, zero personal data.</em>
+        </p>
+
+        <div class="hero-ctas hero-anim" style="--delay: 540ms">
+          <a href="#workspace" class="btn btn-cta-main" data-jump-tab="pathway" data-magnetic>
+            Explore Skill Pathway <span class="cta-arrow">↓</span>
+          </a>
+          <button id="heroConnectBtn" class="btn btn-cta-alt" type="button" data-magnetic>
+            Connect MetaMask <span class="cta-arrow">↗</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Asymmetrical Sculptural Token Pass -->
+      <aside class="hero-visual hero-anim" style="--delay: 380ms" data-tilt>
+        <div class="token-pass">
+          <div class="pass-sticker">FIXED SUPPLY</div>
+          <div class="pass-head">
+            <span class="mono">ERC-20 / SST</span>
+            <span class="pass-live-dot" aria-hidden="true"></span>
+          </div>
+          <div class="pass-number">1,000,000</div>
+          <div class="pass-unit">MINTED ONCE · ZERO BURN · ZERO MINT</div>
+          <div class="pass-divider"></div>
+          <dl class="pass-meta">
+            <div><dt>STANDARD</dt><dd class="mono">OZ 5.2.0</dd></div>
+            <div><dt>DECIMALS</dt><dd class="mono">18 UNITS</dd></div>
+            <div><dt>LOCAL</dt><dd class="mono">ID 31337</dd></div>
+            <div><dt>TESTNET</dt><dd class="mono">SEPOLIA</dd></div>
+          </dl>
+          <div class="pass-stamp" aria-hidden="true">ON-CHAIN<br />LEDGER</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="hero-floor">
+      <div class="container hero-floor-inner">
+        <span class="scroll-cue mono">↓ SCROLL TO INTERACTIVE LEDGER</span>
+        <span class="mono hero-floor-note">NO EXTERNAL MINT · NO PAYABLE CHECKOUT · NO CUSTOM OWNERSHIP</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- KINETIC MARQUEE RIBBON -->
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-track">
+      <span>STUDENT SKILL TOKEN (SST)</span><span class="sep">✦</span>
+      <span>1,000,000 FIXED SUPPLY</span><span class="sep">✦</span>
+      <span>PRACTICE · PROJECT · MENTORING</span><span class="sep">✦</span>
+      <span>SOLIDITY 0.8.20</span><span class="sep">✦</span>
+      <span>ETHERS.JS 6.13.5</span><span class="sep">✦</span>
+      <span>DELEGATED ALLOWANCES</span><span class="sep">✦</span>
+      <span>STUDENT SKILL TOKEN (SST)</span><span class="sep">✦</span>
+      <span>1,000,000 FIXED SUPPLY</span><span class="sep">✦</span>
+      <span>PRACTICE · PROJECT · MENTORING</span><span class="sep">✦</span>
+      <span>SOLIDITY 0.8.20</span><span class="sep">✦</span>
+      <span>ETHERS.JS 6.13.5</span><span class="sep">✦</span>
+      <span>DELEGATED ALLOWANCES</span><span class="sep">✦</span>
+    </div>
+  </div>
+
+  <!-- DISCLAIMER STRIP -->
+  <div class="disclaimer-bar" role="note">
+    <div class="container disclaimer-inner">
+      <span class="disclaimer-pill">HONEST SCOPE</span>
+      <p>
+        The blockchain records ERC-20 balances, transfers, and allowances only.
+        Milestone labels are interface-only and do <strong>not</strong> verify identity, attendance, course completion, or accredited certification.
+      </p>
+    </div>
+  </div>
+
+  <!-- LIVE TOKEN TELEMETRY BAND (Asymmetrical Brutalist KPIs) -->
+  <section class="telemetry-band" aria-label="Live token summary">
+    <div class="container">
+      <div class="telemetry-head" data-reveal>
+        <span class="mono eyebrow-cyan">/ LIVE CONTRACT TELEMETRY</span>
+        <h2 class="band-title-sm">READ DIRECTLY FROM THE CHAIN.</h2>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card" data-reveal data-reveal-delay="0">
+          <span class="kpi-index mono">01</span>
+          <span class="kpi-label">Token Name / Symbol</span>
+          <strong id="kpiNameSymbol" class="kpi-value">—</strong>
+          <span id="kpiDecimals" class="kpi-meta">Decimals: —</span>
+        </div>
+        <div class="kpi-card" data-reveal data-reveal-delay="70">
+          <span class="kpi-index mono">02</span>
+          <span class="kpi-label">Fixed Total Supply</span>
+          <strong id="kpiSupply" class="kpi-value mono">—</strong>
+          <span class="kpi-meta">Minted once at deployment</span>
+        </div>
+        <div class="kpi-card kpi-highlight" data-reveal data-reveal-delay="140">
+          <span class="kpi-index mono">03</span>
+          <span class="kpi-label">Your SST Balance</span>
+          <strong id="kpiMyBalance" class="kpi-value mono">—</strong>
+          <span id="kpiMyAddressHint" class="kpi-meta">Connect wallet to read</span>
+        </div>
+        <div class="kpi-card" data-reveal data-reveal-delay="210">
+          <span class="kpi-index mono">04</span>
+          <span class="kpi-label">Deployed Contract</span>
+          <strong id="kpiContract" class="kpi-value mono kpi-addr">Not configured</strong>
+          <span class="kpi-meta kpi-actions">
+            <button id="copyContractBtn" class="link-btn" type="button">Copy Address</button>
+            <a id="contractExplorerLink" class="link-btn hidden" href="#" target="_blank" rel="noopener noreferrer">Explorer ↗</a>
+            <button id="refreshAllBtn" class="link-btn" type="button">Refresh ↻</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE DAPP WORKSPACE -->
+  <main class="container main-content" id="workspace">
+    <!-- Connection / Contract Health Alert Banner -->
+    <section id="healthBanner" class="alert-banner hidden" role="alert" aria-live="polite">
+      <div class="alert-content">
+        <strong id="healthBannerTitle">Contract Configuration Notice</strong>
+        <p id="healthBannerMessage"></p>
+      </div>
+      <div id="healthBannerActions" class="alert-actions"></div>
+    </section>
+
+    <!-- Live Transaction Status Panel -->
+    <section id="txStatusCard" class="tx-status hidden" aria-live="polite">
+      <div class="tx-status-header">
+        <div class="tx-status-title-row">
+          <span id="txStatusBadge" class="status-pill pill-pending">Pending</span>
+          <strong id="txStatusTitle">Transaction in progress</strong>
+        </div>
+        <button id="closeTxStatusBtn" class="icon-btn" type="button" aria-label="Dismiss transaction status">Dismiss</button>
+      </div>
+      <p id="txStatusMessage" class="tx-status-msg"></p>
+      <div id="txStatusDetails" class="tx-details-grid hidden"></div>
+    </section>
+
+    <!-- Workspace Quick Tab Bar (Mirrors main nav inside studio for effortless switching) -->
+    <div class="workspace-intro" data-reveal>
+      <div>
+        <span class="mono eyebrow-cyan">/ INTERACTIVE STUDIO</span>
+        <h2 class="workspace-heading">TOKEN CONTROL DECK.</h2>
+      </div>
+      <div class="workspace-meta mono">
+        <span>NO BACKEND · PURE ON-CHAIN WRITES</span>
+      </div>
+    </div>
+
+    <!-- TAB 1: SKILL PATHWAY (Group-Specific Feature) -->
+    <section id="tab-pathway" class="tab-panel active">
+      <div class="editorial-split">
+        <div class="editorial-split-copy" data-reveal>
+          <div class="pathway-badge">GROUP FEATURE · UI-ONLY LABELS</div>
+          <h3 class="section-title">SKILL PATHWAY &amp; MILESTONE RECEIPTS</h3>
+          <p class="section-subtitle">
+            Select a sample milestone to preview a proposed SST reward, confirm the on-chain transfer, or cancel with no state change.
+            Receipts appear directly beside the selected milestone.
+          </p>
+        </div>
+        <div class="editorial-poster-frame" data-reveal data-reveal-delay="120" data-parallax="-0.04">
+          <img src="./assets/pathway-poster.jpg" alt="Abstract architectural steps symbolizing learning pathway milestones" class="editorial-poster-img" />
+          <span class="poster-caption mono">FIG. 01 — PRACTICE / PROJECT / MENTORING</span>
+        </div>
+      </div>
+
+      <!-- Progress Visual (Strictly token activity) -->
+      <div class="card progress-card" data-reveal>
+        <div class="progress-head">
+          <div>
+            <h3>TOKEN ACTIVITY PROGRESS</h3>
+            <p class="muted-sm">Counts only confirmed SST transfer receipts initiated in this session. Does not represent academic completion.</p>
+          </div>
+          <div class="progress-stats">
+            <span id="pathwayProgressCount" class="mono highlight-cyan">0 / 3 milestones with receipts</span>
+            <span id="pathwayTotalAwarded" class="mono muted-sm">0 SST transferred via pathway</span>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pathwayProgressBar">
+          <div class="progress-fill" id="pathwayProgressFill" style="width: 0%"></div>
+        </div>
+        <div class="progress-markers mono">
+          <span>0%</span>
+          <span>01 PRACTICE</span>
+          <span>02 PROJECT</span>
+          <span>03 MENTORING</span>
+        </div>
+      </div>
+
+      <!-- Pathway Cards + Side-by-Side Preview/Receipt -->
+      <div id="pathwayList" class="pathway-list">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- TAB 2: AWARD CREDITS -->
+    <section id="tab-award" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="mono eyebrow-cyan">/ DIRECT DISTRIBUTION</span>
+          <h3 class="section-title">AWARD CREDITS &amp; TRANSFER</h3>
+          <p class="section-subtitle">
+            Treasury executes milestone reward transfers or direct SST transfers. Learners may also voluntarily transfer SST they hold.
+          </p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Coordinator Milestone Award Form -->
+        <div class="card card-framed">
+          <div class="card-header">
+            <span class="step-tag tag-cyan">Coordinator Action</span>
+            <h3>Award Milestone Credits</h3>
+            <p class="muted-sm">Select a milestone label, enter the learner wallet and reward, preview, and explicitly confirm or cancel.</p>
+          </div>
+          <form id="awardForm" novalidate>
+            <div class="form-group">
+              <label for="awardMilestone">Milestone Label (interface-only)</label>
+              <select id="awardMilestone" required>
+                <option value="practice">Practice — Hands-on Practice Session</option>
+                <option value="project">Project — Applied Mini-Project</option>
+                <option value="mentoring">Mentoring — Peer Mentoring Session</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="awardRecipient">Learner Wallet Address</label>
+              <input id="awardRecipient" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="form-group">
+              <label for="awardAmount">Proposed Reward (SST)</label>
+              <input id="awardAmount" type="text" inputmode="decimal" value="10" placeholder="e.g. 10" />
+              <span class="field-hint">Tip: Use 10 SST for the Section 7 group-feature test.</span>
+            </div>
+            <div id="awardError" class="form-error hidden" role="alert"></div>
+            <div class="btn-row">
+              <button id="previewAwardBtn" class="btn btn-primary" type="submit">Preview Award</button>
+              <button id="resetAwardBtn" class="btn btn-ghost" type="button">Reset</button>
+            </div>
+          </form>
+
+          <!-- Preview Box inside Award Credits -->
+          <div id="awardPreviewBox" class="preview-box hidden">
+            <h4>Confirm Milestone Award?</h4>
+            <dl class="preview-dl">
+              <div><dt>Milestone Label</dt><dd id="prevMilestone">—</dd></div>
+              <div><dt>From (Treasury)</dt><dd id="prevFrom" class="mono">—</dd></div>
+              <div><dt>Learner Wallet</dt><dd id="prevTo" class="mono">—</dd></div>
+              <div><dt>Proposed Reward</dt><dd id="prevAmount" class="mono highlight-cyan">—</dd></div>
+              <div><dt>Learner Current Balance</dt><dd id="prevLearnerBal" class="mono">—</dd></div>
+              <div><dt>Estimated Gas</dt><dd id="prevGas" class="mono">Estimating…</dd></div>
+            </dl>
+            <p class="preview-note">Label is stored locally for UI reference only. The blockchain records a standard ERC-20 <code>transfer()</code>.</p>
+            <div class="btn-row">
+              <button id="confirmAwardBtn" class="btn btn-cyan" type="button">Confirm &amp; Send Transfer</button>
+              <button id="cancelAwardBtn" class="btn btn-outline" type="button">Cancel Award</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct ERC-20 Transfer -->
+        <div class="card card-framed">
+          <div class="card-header">
+            <span class="step-tag tag-indigo">Treasury / Learner Action</span>
+            <h3>Direct SST Transfer</h3>
+            <p class="muted-sm">Calls standard ERC-20 <code>transfer(recipient, amount)</code> from the currently connected wallet.</p>
+          </div>
+          <form id="transferForm" novalidate>
+            <div class="form-group">
+              <label for="transferTo">Recipient Wallet Address</label>
+              <input id="transferTo" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="form-group">
+              <label for="transferAmount">Amount (SST)</label>
+              <input id="transferAmount" type="text" inputmode="decimal" placeholder="e.g. 100" />
+              <span class="field-hint">Connected wallet balance: <strong id="transferAvailBal" class="mono">—</strong></span>
+            </div>
+            <div id="transferError" class="form-error hidden" role="alert"></div>
+            <div class="btn-row">
+              <button id="transferSubmitBtn" class="btn btn-primary" type="submit">Send SST Transfer</button>
+            </div>
+          </form>
+
+          <div class="info-callout">
+            <h4>Acceptance Scenario Quick Guide</h4>
+            <ul>
+              <li>Wallet A (Treasury) transfers <strong>100 SST</strong> to Wallet B.</li>
+              <li>Wallet B balance updates to <strong>100 SST</strong>; A becomes <strong>999,900 SST</strong>.</li>
+              <li>Transfers above sender balance or to <code>0x000…000</code> are blocked.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LEARNER DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="mono eyebrow-cyan">/ INDEPENDENT VERIFICATION</span>
+          <h3 class="section-title">LEARNER DASHBOARD</h3>
+          <p class="section-subtitle">
+            Inspect live on-chain token metadata, verify any wallet's balance directly from the smart contract, and review local session receipts.
+          </p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Balance Lookup -->
+        <div class="card card-framed">
+          <div class="card-header">
+            <span class="step-tag tag-cyan">Read-Only Query</span>
+            <h3>Balance Lookup by Wallet Address</h3>
+            <p class="muted-sm">Calls <code>balanceOf(address)</code> directly on the deployed SST contract. Works without sending a transaction.</p>
+          </div>
+          <form id="lookupForm" novalidate>
+            <div class="form-group">
+              <label for="lookupAddress">Wallet Address</label>
+              <div class="input-with-btn">
+                <input id="lookupAddress" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+                <button id="useConnectedForLookupBtn" class="btn btn-ghost btn-sm" type="button">Use Mine</button>
+              </div>
+            </div>
+            <div id="lookupError" class="form-error hidden" role="alert"></div>
+            <button id="lookupBtn" class="btn btn-primary" type="submit">Check SST Balance</button>
+          </form>
+
+          <div id="lookupResult" class="result-box hidden">
+            <span class="muted-sm">On-chain Balance</span>
+            <strong id="lookupBalValue" class="mono result-big">0 SST</strong>
+            <span id="lookupBalRaw" class="mono muted-xs">Raw units: 0</span>
+            <span id="lookupShareText" class="muted-xs">0% of total supply</span>
+          </div>
+        </div>
+
+        <!-- Supply Distribution Visual + Contract Override -->
+        <div class="card card-framed">
+          <div class="card-header">
+            <span class="step-tag tag-slate">On-Chain Snapshot</span>
+            <h3>Token Balance Share</h3>
+            <p class="muted-sm">Visual proportion of the connected wallet relative to the fixed 1,000,000 SST total supply.</p>
+          </div>
+          <div class="share-visual">
+            <div class="share-bar">
+              <div id="shareBarFill" class="share-fill" style="width: 0%"></div>
+            </div>
+            <div class="share-labels">
+              <span>Connected Wallet: <strong id="shareConnectedPct" class="mono">0%</strong></span>
+              <span>Other Holders: <strong id="shareOthersPct" class="mono">100%</strong></span>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="card-header">
+            <h4>Contract Configuration Override (Optional)</h4>
+            <p class="muted-sm">
+              For testing a fresh local deployment or verifying stale-config detection without editing source files. Public addresses only — never paste private keys.
+            </p>
+          </div>
+          <form id="overrideContractForm" novalidate>
+            <div class="form-group">
+              <label for="overrideContractInput">Contract Address for Active Chain</label>
+              <div class="input-with-btn">
+                <input id="overrideContractInput" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+                <button id="applyOverrideBtn" class="btn btn-outline btn-sm" type="submit">Apply</button>
+              </div>
+              <div class="btn-row btn-row-tight">
+                <button id="clearOverrideBtn" class="link-btn" type="button">Reset to Default Config</button>
+              </div>
+            </div>
+            <div id="overrideError" class="form-error hidden" role="alert"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Transaction & Event Activity Log -->
+      <div class="card card-framed mt-lg">
+        <div class="activity-head">
+          <div>
+            <h3>Session Activity &amp; Receipt Log</h3>
+            <p class="muted-sm">Stored locally in this browser per network and contract address. Always verify final state on-chain.</p>
+          </div>
+          <button id="clearHistoryBtn" class="btn btn-ghost btn-sm" type="button">Clear Local Log</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Action / Label</th>
+                <th>Status</th>
+                <th>Amount</th>
+                <th>Tx Hash / Proof</th>
+                <th>Gas / Fee</th>
+              </tr>
+            </thead>
+            <tbody id="activityTableBody">
+              <tr><td colspan="6" class="empty-cell">No activity recorded yet in this session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TRAINER ALLOWANCE -->
+    <section id="tab-allowance" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <span class="mono eyebrow-cyan">/ DELEGATED PERMISSIONS</span>
+          <h3 class="section-title">TRAINER ALLOWANCE</h3>
+          <p class="section-subtitle">
+            Manage limited delegated spending using standard ERC-20 <code>approve</code>, <code>allowance</code>, and <code>transferFrom</code>. The correct wallet must sign each write.
+          </p>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Approve Allowance -->
+        <div class="card card-framed">
+          <div class="card-header">
+            <span class="step-tag tag-indigo">Treasury (A) Signs</span>
+            <h3>Grant Spending Allowance</h3>
+            <p class="muted-sm">Authorizes a trainer/delegate wallet to spend up to a capped SST amount from your balance. Balances do not change until spent.</p>
+          </div>
+          <form id="approveForm" novalidate>
+            <div class="form-group">
+              <label for="approveSpender">Spender / Delegate Address (B)</label>
+              <input id="approveSpender" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="form-group">
+              <label for="approveAmount">Allowance Limit (SST)</label>
+              <input id="approveAmount" type="text" inputmode="decimal" placeholder="e.g. 50" />
+            </div>
+            <div id="approveError" class="form-error hidden" role="alert"></div>
+            <div class="btn-row">
+              <button id="approveSubmitBtn" class="btn btn-primary" type="submit">Approve Allowance</button>
+              <button id="revokeQuickBtn" class="btn btn-danger-outline" type="button">Revoke to 0 SST</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Allowance Lookup -->
+        <div class="card card-framed">
+          <div class="card-header">
+            <span class="step-tag tag-cyan">Read-Only Query</span>
+            <h3>Allowance Lookup</h3>
+            <p class="muted-sm">Inspect remaining approved spending limit for any Owner → Spender pair.</p>
+          </div>
+          <form id="allowanceLookupForm" novalidate>
+            <div class="form-group">
+              <label for="lookupOwner">Owner Address (A)</label>
+              <div class="input-with-btn">
+                <input id="lookupOwner" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+                <button id="useConnectedOwnerBtn" class="btn btn-ghost btn-sm" type="button">Mine</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="lookupSpender">Spender Address (B)</label>
+              <div class="input-with-btn">
+                <input id="lookupSpender" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+                <button id="useConnectedSpenderBtn" class="btn btn-ghost btn-sm" type="button">Mine</button>
+              </div>
+            </div>
+            <div id="allowanceLookupError" class="form-error hidden" role="alert"></div>
+            <button id="allowanceLookupBtn" class="btn btn-primary" type="submit">Check Allowance</button>
+          </form>
+
+          <div id="allowanceResult" class="result-box hidden">
+            <span class="muted-sm">Remaining Allowance</span>
+            <strong id="allowanceValue" class="mono result-big">0 SST</strong>
+            <span id="allowanceRaw" class="mono muted-xs">Raw units: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delegated Transfer (transferFrom) -->
+      <div class="card card-framed mt-lg">
+        <div class="card-header">
+          <span class="step-tag tag-cyan">Delegate / Trainer (B) Signs</span>
+          <h3>Delegated Transfer (<code>transferFrom</code>)</h3>
+          <p class="muted-sm">
+            The connected wallet must be the approved spender (B). Sending more than the remaining allowance or from an unapproved wallet (C) is rejected.
+          </p>
+        </div>
+        <form id="transferFromForm" novalidate>
+          <div class="three-col-grid">
+            <div class="form-group">
+              <label for="tfFrom">Source / Owner Address (A)</label>
+              <input id="tfFrom" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="form-group">
+              <label for="tfTo">Recipient Address (C)</label>
+              <input id="tfTo" type="text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="form-group">
+              <label for="tfAmount">Amount (SST)</label>
+              <input id="tfAmount" type="text" inputmode="decimal" placeholder="e.g. 30" />
+            </div>
+          </div>
+          <div id="tfError" class="form-error hidden" role="alert"></div>
+          <div class="btn-row">
+            <button id="tfSubmitBtn" class="btn btn-cyan" type="submit">Execute Delegated Transfer</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- EDITORIAL ROLES BAND -->
+  <section class="roles-band">
+    <div class="container">
+      <div class="roles-header" data-reveal>
+        <span class="mono eyebrow-cyan">/ HOW IT WORKS</span>
+        <h2 class="roles-title">THREE WALLETS.<br /><span class="hero-outline">ONE LEDGER.</span></h2>
+      </div>
+
+      <div class="roles-grid">
+        <article class="role-card role-indigo" data-reveal data-reveal-delay="0">
+          <span class="role-letter" aria-hidden="true">A</span>
+          <span class="role-chip mono">TREASURY / LEAD</span>
+          <h3>Distribute &amp; Approve</h3>
+          <p>Holds the entire 1,000,000 SST fixed supply at deployment. Issues milestone awards, grants capped trainer allowances, and revokes remaining allowance back to zero.</p>
+          <a href="#workspace" class="role-link mono" data-jump-tab="award">Open Award Credits →</a>
+        </article>
+
+        <article class="role-card role-cyan" data-reveal data-reveal-delay="90">
+          <span class="role-letter" aria-hidden="true">B</span>
+          <span class="role-chip mono">LEARNER / DELEGATE</span>
+          <h3>Inspect &amp; Spend</h3>
+          <p>Independently checks holdings directly on-chain, voluntarily transfers SST, and executes delegated <code>transferFrom()</code> strictly inside the approved allowance cap.</p>
+          <a href="#workspace" class="role-link mono" data-jump-tab="allowance">Open Trainer Allowance →</a>
+        </article>
+
+        <article class="role-card role-slate" data-reveal data-reveal-delay="180">
+          <span class="role-letter" aria-hidden="true">C</span>
+          <span class="role-chip mono">SECOND RECIPIENT</span>
+          <h3>Verify &amp; Reject</h3>
+          <p>Receives delegated transfers from Wallet B. Unauthorized spending attempts exceeding allowance revert cleanly with zero state mutation.</p>
+          <a href="#workspace" class="role-link mono" data-jump-tab="dashboard">Open Learner Dashboard →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERSIZED EDITORIAL FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-wordmark-wrap" data-reveal>
+          <p class="mono eyebrow-cyan">/ MAJOR PROJECT · BANSAL GROUP OF INSTITUTES, INDORE</p>
+          <div class="footer-wordmark" aria-hidden="true">SST<span class="accent-dot">.</span>LEDGER</div>
+        </div>
+
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4 class="mono">WORKSPACE</h4>
+            <a href="#workspace" data-jump-tab="pathway">Skill Pathway</a>
+            <a href="#workspace" data-jump-tab="award">Award Credits</a>
+            <a href="#workspace" data-jump-tab="dashboard">Learner Dashboard</a>
+            <a href="#workspace" data-jump-tab="allowance">Trainer Allowance</a>
+          </div>
+          <div class="footer-col">
+            <h4 class="mono">ECOSYSTEM</h4>
+            <a href="https://sepolia.etherscan.io" target="_blank" rel="noopener noreferrer">Sepolia Etherscan ↗</a>
+            <a href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer">MetaMask Wallet ↗</a>
+            <a href="https://docs.openzeppelin.com/contracts/5.x/erc20" target="_blank" rel="noopener noreferrer">OpenZeppelin ERC-20 ↗</a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          <strong>Student Skill Token (SST)</strong> — Fixed-supply ERC-20 educational prototype.
+          No personal data collected. No real monetary value.
+        </div>
+        <div class="footer-meta mono">
+          Solidity 0.8.20 · OpenZeppelin 5.2.0 · ethers.js 6.13.5
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bundled offline ethers 6.13.5 + public contract config -->
+  <script src="./vendor/ethers.umd.min.js"></script>
+  <script src="./config/contract-config.js"></script>
+  <script src="./app.js"></script>
+  <script src="./motion.js"></script>
+</body>
+</html>

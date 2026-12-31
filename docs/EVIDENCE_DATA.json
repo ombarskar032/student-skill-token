@@ -1,0 +1,243 @@
+{
+  "generatedAt": "2026-12-22T04:36:28.497Z",
+  "network": "hardhat",
+  "chainId": 31337,
+  "nodeVersion": "v26.13.1",
+  "accounts": {
+    "A_treasury": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "B_recipientDelegate": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "C_secondRecipient": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+  },
+  "deployment": {
+    "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "name": "Student Skill Token",
+    "symbol": "SST",
+    "decimals": 18,
+    "totalSupply": "1000000.0",
+    "txHash": "0x724c6e850833e2edd862535ea54f15ffdf411dcd2e846471015aff613ea20187",
+    "blockNumber": 1,
+    "gasEstimate": "559083",
+    "gasUsed": "559083",
+    "gasPriceWei": "1875000000",
+    "actualFeeWei": "1048280625000000",
+    "actualFeeEth": "0.001048280625",
+    "initialBalances": {
+      "A": "1000000.0",
+      "B": "0.0",
+      "C": "0.0",
+      "allowanceAB": "0.0",
+      "allowanceAC": "0.0",
+      "totalSupply": "1000000.0"
+    }
+  },
+  "steps": [
+    {
+      "label": "A transfers 100 SST to B",
+      "status": "confirmed",
+      "txHash": "0x9e3617788bca150ff01eca11075c4ad8a4da7b1dd2d89e4d3ac9fe4758c373db",
+      "blockNumber": 2,
+      "gasEstimate": "51632",
+      "gasUsed": "51632",
+      "gasPriceWei": "1769701647",
+      "actualFeeWei": "91373235437904",
+      "actualFeeEth": "0.000091373235437904",
+      "before": {
+        "A": "1000000.0",
+        "B": "0.0",
+        "C": "0.0",
+        "allowanceAB": "0.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "after": {
+        "A": "999900.0",
+        "B": "100.0",
+        "C": "0.0",
+        "allowanceAB": "0.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      }
+    },
+    {
+      "label": "A grants B allowance of 50 SST",
+      "status": "confirmed",
+      "txHash": "0xf4a3a994723ea99ccd85397b733ca1978136e8bf8417a7e1024789bf3ac9b914",
+      "blockNumber": 3,
+      "gasEstimate": "46383",
+      "gasUsed": "46383",
+      "gasPriceWei": "1673820119",
+      "actualFeeWei": "77636798579577",
+      "actualFeeEth": "0.000077636798579577",
+      "before": {
+        "A": "999900.0",
+        "B": "100.0",
+        "C": "0.0",
+        "allowanceAB": "0.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "after": {
+        "A": "999900.0",
+        "B": "100.0",
+        "C": "0.0",
+        "allowanceAB": "50.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      }
+    },
+    {
+      "label": "B sends 30 SST from A to C (transferFrom)",
+      "status": "confirmed",
+      "txHash": "0x8507efa8700d9862d294489a7831953f59ac542bf3cbfb1def2f9322b9906f34",
+      "blockNumber": 4,
+      "gasEstimate": "57665",
+      "gasUsed": "57665",
+      "gasPriceWei": "1589853053",
+      "actualFeeWei": "91678876301245",
+      "actualFeeEth": "0.000091678876301245",
+      "before": {
+        "A": "999900.0",
+        "B": "100.0",
+        "C": "0.0",
+        "allowanceAB": "50.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "after": {
+        "A": "999870.0",
+        "B": "100.0",
+        "C": "30.0",
+        "allowanceAB": "20.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      }
+    },
+    {
+      "label": "B tries transferFrom(A, C, 21) exceeding remaining 20 allowance",
+      "status": "rejected",
+      "reason": "VM Exception while processing transaction: reverted with custom error 'ERC20InsufficientAllowance(\"0x70997970C51812dc3A010C7d01b50e0d17dc79C8\", 20000000000000000000, 21000000000000000000)'",
+      "before": {
+        "A": "999870.0",
+        "B": "100.0",
+        "C": "30.0",
+        "allowanceAB": "20.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "after": {
+        "A": "999870.0",
+        "B": "100.0",
+        "C": "30.0",
+        "allowanceAB": "20.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "stateUnchanged": true
+    },
+    {
+      "label": "C tries transferFrom(A, B, 31) with 0 allowance",
+      "status": "rejected",
+      "reason": "VM Exception while processing transaction: reverted with custom error 'ERC20InsufficientAllowance(\"0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC\", 0, 31000000000000000000)'",
+      "before": {
+        "A": "999870.0",
+        "B": "100.0",
+        "C": "30.0",
+        "allowanceAB": "20.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "after": {
+        "A": "999870.0",
+        "B": "100.0",
+        "C": "30.0",
+        "allowanceAB": "20.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "stateUnchanged": true
+    },
+    {
+      "label": "A revokes remaining allowance for B (approve 0)",
+      "status": "confirmed",
+      "txHash": "0xc57380d80d51fc147a6447d5b2e852b03a97ad7a59de7dbb977c680d468e4c34",
+      "blockNumber": 7,
+      "gasEstimate": "29355",
+      "gasUsed": "24399",
+      "gasPriceWei": "1395560534",
+      "actualFeeWei": "34050281469066",
+      "actualFeeEth": "0.000034050281469066",
+      "before": {
+        "A": "999870.0",
+        "B": "100.0",
+        "C": "30.0",
+        "allowanceAB": "20.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "after": {
+        "A": "999870.0",
+        "B": "100.0",
+        "C": "30.0",
+        "allowanceAB": "0.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      }
+    }
+  ],
+  "groupFeature": {
+    "confirmedMilestone": {
+      "milestone": "Practice",
+      "proposedRewardSST": "10",
+      "recipient": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "label": "Group Feature Milestone Confirmed: Practice (+10 SST to B)",
+      "status": "confirmed",
+      "txHash": "0x7af2401d0011c69b4b6280c0bc3a7170a7fe626a47503a8f2bf7a5a7e2244502",
+      "blockNumber": 8,
+      "gasEstimate": "34520",
+      "gasUsed": "34520",
+      "gasPriceWei": "1346195895",
+      "actualFeeWei": "46470682295400",
+      "actualFeeEth": "0.0000464706822954",
+      "before": {
+        "A": "999870.0",
+        "B": "100.0",
+        "C": "30.0",
+        "allowanceAB": "0.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "after": {
+        "A": "999860.0",
+        "B": "110.0",
+        "C": "30.0",
+        "allowanceAB": "0.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      }
+    },
+    "cancelledMilestone": {
+      "milestone": "Mentoring",
+      "proposedRewardSST": "10",
+      "recipient": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "status": "cancelled_client_side",
+      "transactionSent": false,
+      "before": {
+        "A": "999860.0",
+        "B": "110.0",
+        "C": "30.0",
+        "allowanceAB": "0.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "after": {
+        "A": "999860.0",
+        "B": "110.0",
+        "C": "30.0",
+        "allowanceAB": "0.0",
+        "allowanceAC": "0.0",
+        "totalSupply": "1000000.0"
+      },
+      "stateUnchanged": true
+    }
+  }
+}
