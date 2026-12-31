@@ -2,7 +2,7 @@
   "version": 2,
   "name": "student-skill-token",
   "public": true,
-  "buildCommand": null,
+  "buildCommand": "npm run build",
   "outputDirectory": "frontend",
   "cleanUrls": true,
   "headers": [
